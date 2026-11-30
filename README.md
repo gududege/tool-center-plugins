@@ -10,7 +10,9 @@ version, so updating one plugin never requires a new application build.
 
 ```
 registry.json                  generated index of every installable plugin
-scripts/gen_registry.py        index generator (Python 3, standard library only)
+scripts/check.go               refreshes checksums, validates, writes check_result
+scripts/aggregate.go           builds registry.json from the passing manifests
+scripts/Taskfile.yml           local entry point, same steps as CI
 plugins/<id>/manifest.json     distribution metadata for one plugin
 plugins/<id>/<platform>/...    one directory per platform, when files differ
 plugins/<id>/...               or flat, when one file set covers every platform
@@ -76,6 +78,7 @@ download, where they land, and what version they belong to.
 | `artifacts` | yes | Non-empty array; one entry per file set. |
 | `artifacts[].platforms` | yes | Platforms this file set covers: `GOOS/GOARCH` (for example `windows/amd64`) or `any`. |
 | `artifacts[].files` | yes | Map of **install path → `{ url, sha256 }`**. |
+| `check_result` | — | `"pass"`, or one validation reason per line. Written by `scripts/check.go`; nothing else in `registry.json` is built from a manifest whose value is not `"pass"`. Never edit it by hand. |
 
 `files` keys are the paths created **inside the plugin's install directory**
 (`<plugin directory>/<id>/`), so `"plugin.json"` installs
@@ -125,6 +128,9 @@ manifest:
   without rewriting anything.
 - Treated as generated here, but the format is plain JSON: local mirrors and
   private forks may edit their copy by hand.
+- Plugin `id`s must be unique inside one registry: the client treats a registry as a
+  namespace and rejects an index that lists the same id twice. The aggregator fails
+  the build (`scripts/aggregate.go` exits non-zero) if that ever happens.
 
 ## Platform identifiers
 
@@ -143,19 +149,40 @@ file set and list every platform:
 A plugin that only supports some platforms simply lists those platforms; the
 registry then carries the intersection and clients on other platforms never see it.
 
-## Checksums
+## Checksums and validation
 
-Every file entry must have a `sha256`. It protects against truncated downloads,
-cache races and tampered mirrors.
+Every file entry must have a `sha256`, and every manifest must pass the same checks
+the client applies when it pulls a registry. One command does both:
 
-- Files stored in this repository: run `scripts/gen_registry.py --sync` and the
-  checksums are filled in for you.
-- `http(s)` and absolute urls: the author supplies the checksum; the generator
-  cannot verify it.
-- The generator verifies local files against their checksum and **skips the whole
-  plugin** (with a warning) when one is missing, mismatched or not found. A broken
-  plugin disappears from the registry until it is fixed; other plugins are
-  unaffected.
+```bash
+task -t scripts/Taskfile.yml check      # or: go run ./scripts/check.go plugins
+```
+
+It walks every `manifest.json` under `plugins/` and, per manifest:
+
+1. discards the `check_result` of the previous run,
+2. rewrites the checksum of every file it lists — local files are hashed where they
+   are, `http(s)` files are downloaded into a per-manifest `.temp/` directory,
+   hashed and deleted again,
+3. validates the manifest the way the client does (schema version, id, platform
+   tokens, install paths, urls, checksum format, and a `plugin.json` whose id and
+   version agree with the manifest), and
+4. writes the refreshed checksums plus the new `check_result`.
+
+`check_result` is `"pass"` when nothing is wrong, otherwise it holds one reason per
+line. A file that cannot be read or downloaded becomes one of those reasons while
+the other entries of the same manifest are still refreshed, so one unreachable
+mirror never blocks the rest of the plugin. The command exits non-zero when any
+manifest failed.
+
+`scripts/aggregate.go` (`task -t scripts/Taskfile.yml aggregate`) then builds
+`registry.json` from the manifests whose `check_result` is `"pass"` only, so a
+broken plugin disappears from the registry until it is fixed and the other plugins
+are unaffected.
+
+The scripts use nothing but the Go standard library: `go run scripts/check.go`
+works without a `go.mod` and without downloading dependencies. Task is optional, the
+`go run` commands above are the whole pipeline.
 
 This is why `.gitattributes` sets `* -text`: line-ending conversion would change
 the bytes a client downloads and invalidate every checksum.
@@ -170,17 +197,22 @@ the bytes a client downloads and invalidate every checksum.
 3. Run:
 
    ```bash
-   python3 scripts/gen_registry.py --sync   # fill sha256, then rebuild registry.json
+   task -t scripts/Taskfile.yml all
+   # or, without Task:
+   go run ./scripts/check.go plugins
+   go run ./scripts/aggregate.go plugins
    ```
 
-4. Commit and push. CI regenerates `registry.json` (see below).
+4. Commit and push. CI refreshes the checksums and regenerates `registry.json` (see
+   below).
 
 ## Updating a plugin
 
 Only the current version is published — there are no version directories and no
 per-version tags. To update: replace the files, bump `version` in `manifest.json`
-and `plugin.json`, run `--sync`, push. Clients compare the installed version
-(recorded at install time) with `registry.json` and offer the update.
+and `plugin.json` (the client compares the two as strings, so keep them identical),
+run the check and aggregate steps, push. Clients compare the installed version with
+`registry.json` and offer the update.
 
 Rolling back means restoring the previous files and bumping the version again;
 consumers never pin old versions.
@@ -203,12 +235,20 @@ an installed path is marked executable when it has no extension or ends in
 
 ## Continuous integration
 
-`.github/workflows/registry.yml` runs `scripts/gen_registry.py` on every push that
-touches `plugins/**` or `scripts/**` and commits the regenerated `registry.json`
-when it changed. Problems are reported as GitHub Actions warnings; a plugin with a
-broken manifest is skipped rather than failing the run.
+`.github/workflows/registry.yml` runs the same two commands as
+`task -t scripts/Taskfile.yml all` on every push that touches `plugins/**` or
+`scripts/**`:
 
-Run the same script locally before pushing to see the warnings early.
+1. `go run ./scripts/check.go plugins` refreshes checksums and `check_result`.
+   Failures are recorded in the manifests and reported as Actions warnings but do
+   not stop the run.
+2. `go run ./scripts/aggregate.go plugins` rebuilds `registry.json` from the
+   manifests that passed.
+
+It commits the updated manifests and the regenerated `registry.json` when they
+changed, and skips its own commit to avoid a second run.
+
+Run the same two commands locally before pushing to see the warnings early.
 
 ## License
 

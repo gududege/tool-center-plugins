@@ -1,0 +1,46 @@
+version: "3"
+
+# Scripts for the plugin registry, run from the repository root:
+#
+#   task -t scripts/Taskfile.yml          # check + aggregate (same order as CI)
+#   task -t scripts/Taskfile.yml check
+#   task -t scripts/Taskfile.yml aggregate
+#   PLUGINS=/some/tree task -t scripts/Taskfile.yml all
+#
+# Every task wraps a single-file Go program (no go.mod, standard library only), so
+# the commands below are also what .github/workflows/registry.yml runs.
+
+vars:
+  PLUGINS: '{{default "plugins" .PLUGINS}}'
+
+tasks:
+  default:
+    cmds:
+      - task: all
+
+  check:
+    desc: Refresh checksums, validate manifests and record check_result
+    dir: ..
+    cmds:
+      - go run ./scripts/check.go {{.PLUGINS}}
+
+  aggregate:
+    desc: Build registry.json from the manifests that passed the check
+    dir: ..
+    cmds:
+      - go run ./scripts/aggregate.go {{.PLUGINS}}
+
+  # Local runs stop when check fails: fix the plugin before publishing. CI runs the
+  # same two commands as separate steps, so a broken plugin is only left out of
+  # registry.json there.
+  all:
+    desc: check + aggregate
+    cmds:
+      - task: check
+      - task: aggregate
+
+  fmt:
+    desc: Format the registry scripts
+    dir: ..
+    cmds:
+      - gofmt -l -w scripts

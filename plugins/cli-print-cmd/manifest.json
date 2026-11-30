@@ -8,15 +8,16 @@
         "windows/amd64"
       ],
       "files": {
-        "plugin.json": {
-          "url": "plugin.json",
-          "sha256": "aebc6c84bfad77e799ee26c3eae68952c78b67c7cd97d8d84789b337dc0d75dc"
-        },
         "cli-print.cmd": {
           "url": "cli-print.cmd",
           "sha256": "a0418d49dba359e37f6cb277d5788bce0c6ebdc1dc8c34eaaef0702666678c26"
+        },
+        "plugin.json": {
+          "url": "plugin.json",
+          "sha256": "aebc6c84bfad77e799ee26c3eae68952c78b67c7cd97d8d84789b337dc0d75dc"
         }
       }
     }
-  ]
+  ],
+  "check_result": "pass"
 }

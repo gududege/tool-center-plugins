@@ -9,15 +9,16 @@
         "darwin/arm64"
       ],
       "files": {
-        "plugin.json": {
-          "url": "plugin.json",
-          "sha256": "f30b31f6d85853a59138055b76ffad6c82eac8c9abab02f67cb1f8f17405fe0b"
-        },
         "cli-print.sh": {
           "url": "cli-print.sh",
           "sha256": "bfec51558b3e9c4dd107002f65d55e069260fe1537603fcf89994b993824252b"
+        },
+        "plugin.json": {
+          "url": "plugin.json",
+          "sha256": "f30b31f6d85853a59138055b76ffad6c82eac8c9abab02f67cb1f8f17405fe0b"
         }
       }
     }
-  ]
+  ],
+  "check_result": "pass"
 }

@@ -25,25 +25,34 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Python
-        uses: actions/setup-python@v5
+      # The scripts are single-file Go programs with no module and no dependencies,
+      # so a plain toolchain is all they need.
+      - name: Setup Go
+        uses: actions/setup-go@v5
         with:
-          python-version: "3.12"
+          go-version: "1.24"
 
-      # Writes registry.json and reports every skipped plugin as a workflow
-      # annotation. Broken manifests never fail the job by design.
-      - name: Generate registry
-        run: python3 scripts/gen_registry.py
+      # Same two commands as `task -t scripts/Taskfile.yml all`: refresh every
+      # manifest checksum, validate the manifests and record check_result, then
+      # rebuild registry.json from the manifests that passed. A failing plugin is
+      # recorded in its manifest and reported as a warning, so the run continues and
+      # only that plugin is left out of the registry.
+      - name: Check manifests
+        continue-on-error: true
+        run: go run ./scripts/check.go plugins
+
+      - name: Aggregate registry
+        run: go run ./scripts/aggregate.go plugins
 
       - name: Commit changes
         run: |
           set -euo pipefail
-          if git diff --quiet -- registry.json; then
-            echo "registry.json is up to date."
+          if git diff --quiet -- registry.json plugins; then
+            echo "registry.json and manifests are up to date."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add registry.json
-          git commit -m "chore(registry): regenerate"
+          git add registry.json plugins
+          git commit -m "chore(registry): refresh checksums and regenerate [skip ci]"
           git push

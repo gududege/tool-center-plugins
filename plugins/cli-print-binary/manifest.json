@@ -8,13 +8,13 @@
         "windows/amd64"
       ],
       "files": {
-        "plugin.json": {
-          "url": "windows-amd64/plugin.json",
-          "sha256": "5cf226511888080b1e4933a3f526baf5c013cb2a56042389086c8f3aa914b4c1"
-        },
         "cli-print.exe": {
           "url": "windows-amd64/cli-print.exe",
           "sha256": "57a29cf461a1477847359f0d3981635b006f5c24a804764163adf699556dde84"
+        },
+        "plugin.json": {
+          "url": "windows-amd64/plugin.json",
+          "sha256": "5cf226511888080b1e4933a3f526baf5c013cb2a56042389086c8f3aa914b4c1"
         }
       }
     },
@@ -23,13 +23,13 @@
         "linux/amd64"
       ],
       "files": {
-        "plugin.json": {
-          "url": "linux-amd64/plugin.json",
-          "sha256": "d8f0efaae8558a8d8aecad20805e963aa08e99fc4a84777963ec40e2c9ade381"
-        },
         "cli-print": {
           "url": "linux-amd64/cli-print",
           "sha256": "8692353aa90d5532aee8df81909970297724e02841eb73669f6832903225124a"
+        },
+        "plugin.json": {
+          "url": "linux-amd64/plugin.json",
+          "sha256": "d8f0efaae8558a8d8aecad20805e963aa08e99fc4a84777963ec40e2c9ade381"
         }
       }
     },
@@ -38,15 +38,16 @@
         "darwin/arm64"
       ],
       "files": {
-        "plugin.json": {
-          "url": "darwin-arm64/plugin.json",
-          "sha256": "d8f0efaae8558a8d8aecad20805e963aa08e99fc4a84777963ec40e2c9ade381"
-        },
         "cli-print": {
           "url": "darwin-arm64/cli-print",
           "sha256": "a21e765b6ae26631f463682def389b1096e8eb72926dabc679867cfa70a7ff99"
+        },
+        "plugin.json": {
+          "url": "darwin-arm64/plugin.json",
+          "sha256": "d8f0efaae8558a8d8aecad20805e963aa08e99fc4a84777963ec40e2c9ade381"
         }
       }
     }
-  ]
+  ],
+  "check_result": "pass"
 }

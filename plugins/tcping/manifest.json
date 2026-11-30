@@ -8,6 +8,10 @@
         "windows/amd64"
       ],
       "files": {
+        "README.md": {
+          "url": "windows-amd64/README.md",
+          "sha256": "eb5ce222d95ae75ab66a86cc472e2c62c2159089bab156894ca264a859cb602e"
+        },
         "plugin.json": {
           "url": "windows-amd64/plugin.json",
           "sha256": "0f6ce636489f69b4e285a858b68468eb53b1eadd4a01648ecdbd16c6558112b3"
@@ -15,10 +19,6 @@
         "tcping.exe": {
           "url": "windows-amd64/tcping.exe",
           "sha256": "8496a842656e52254ef241feaa56bfc05ebf53a6652c820c388dbd0898c73661"
-        },
-        "README.md": {
-          "url": "windows-amd64/README.md",
-          "sha256": "eb5ce222d95ae75ab66a86cc472e2c62c2159089bab156894ca264a859cb602e"
         }
       }
     },
@@ -27,6 +27,10 @@
         "linux/amd64"
       ],
       "files": {
+        "README.md": {
+          "url": "linux-amd64/README.md",
+          "sha256": "eb5ce222d95ae75ab66a86cc472e2c62c2159089bab156894ca264a859cb602e"
+        },
         "plugin.json": {
           "url": "linux-amd64/plugin.json",
           "sha256": "0dacac08a85bf22535396182f848e0eea33b4bf93a2e2e6cd09251ac6c1a2734"
@@ -34,10 +38,6 @@
         "tcping": {
           "url": "linux-amd64/tcping",
           "sha256": "904810c68ed48c2ecd458f3c46a30232c79f2739f24d7d713bc05be3fe9102e5"
-        },
-        "README.md": {
-          "url": "linux-amd64/README.md",
-          "sha256": "eb5ce222d95ae75ab66a86cc472e2c62c2159089bab156894ca264a859cb602e"
         }
       }
     },
@@ -46,6 +46,10 @@
         "darwin/arm64"
       ],
       "files": {
+        "README.md": {
+          "url": "darwin-arm64/README.md",
+          "sha256": "eb5ce222d95ae75ab66a86cc472e2c62c2159089bab156894ca264a859cb602e"
+        },
         "plugin.json": {
           "url": "darwin-arm64/plugin.json",
           "sha256": "0dacac08a85bf22535396182f848e0eea33b4bf93a2e2e6cd09251ac6c1a2734"
@@ -53,12 +57,9 @@
         "tcping": {
           "url": "darwin-arm64/tcping",
           "sha256": "c111e1bca2270ee8186beb31f96c75459e95d57e55d91a6ecc98bbeffc8c5905"
-        },
-        "README.md": {
-          "url": "darwin-arm64/README.md",
-          "sha256": "eb5ce222d95ae75ab66a86cc472e2c62c2159089bab156894ca264a859cb602e"
         }
       }
     }
-  ]
+  ],
+  "check_result": "pass"
 }
