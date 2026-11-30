@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "cli-print-bat",
+  "version": "1.0.0",
+  "artifacts": [
+    {
+      "platforms": [
+        "windows/amd64"
+      ],
+      "files": {
+        "plugin.json": {
+          "url": "plugin.json",
+          "sha256": "58713aab9b4addec23e9715c20daddee8e571bb00bd90a2976658a32d78ddb53"
+        },
+        "cli-print.bat": {
+          "url": "cli-print.bat",
+          "sha256": "a0418d49dba359e37f6cb277d5788bce0c6ebdc1dc8c34eaaef0702666678c26"
+        }
+      }
+    }
+  ]
+}

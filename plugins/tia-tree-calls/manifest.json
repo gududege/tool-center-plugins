@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "tia-tree-calls",
+  "version": "1.0.0",
+  "artifacts": [
+    {
+      "platforms": [
+        "windows/amd64"
+      ],
+      "files": {
+        "plugin.json": {
+          "url": "plugin.json",
+          "sha256": "d3715ad05f43c3b920895a565316e597e5d8a604c71adc88306845c1bd35686d"
+        },
+        "tia-tree-calls.ps1": {
+          "url": "tia-tree-calls.ps1",
+          "sha256": "0fbfa245ac9b692d64bba6fd400c279b245ebcf8c621d6c0902132b185c0b566"
+        }
+      }
+    }
+  ]
+}

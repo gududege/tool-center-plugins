@@ -1,0 +1,10 @@
+# Byte-exact storage: every file is published with a sha256 checksum, so Git must
+# never rewrite line endings or otherwise change bytes on the way in or out.
+* -text
+
+# Scripts are committed with the line endings their interpreter expects; since
+# "* -text" disables conversion this only documents intent.
+*.sh -text
+
+# Binaries are opaque.
+*.exe binary

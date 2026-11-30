@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1.0",
+  "id": "tia-export",
+  "version": "1.0.0",
+  "artifacts": [
+    {
+      "platforms": [
+        "windows/amd64"
+      ],
+      "files": {
+        "plugin.json": {
+          "url": "plugin.json",
+          "sha256": "faf6764f1caa218b40c76810ea13be75d145b053df6cb4d36765f8f39df37de4"
+        },
+        "tia-export.exe": {
+          "url": "tia-export.exe",
+          "sha256": "0e8ef972a17fe9360c81c28ce9ab949cb6649ec6e6538ff1b9cbd8ed4560be87"
+        },
+        "README.md": {
+          "url": "README.md",
+          "sha256": "b0d0ada71c7110ca84e6920d5aac5339c6d3c6b4a166e819ba8088619a2e52cf"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "id": "tia-scan-calls",
+  "version": "1.0.0",
+  "artifacts": [
+    {
+      "platforms": [
+        "windows/amd64"
+      ],
+      "files": {
+        "plugin.json": {
+          "url": "plugin.json",
+          "sha256": "05c1fd37c4a2edaba8b0b087aa0b75191668c3b8c9888d50c966d60f842c4ea9"
+        },
+        "tia-scan-calls.ps1": {
+          "url": "tia-scan-calls.ps1",
+          "sha256": "4ceb204fa93b3a681ff5e1766a0f681d1cbac293aabd33e28155f865a751a70d"
+        }
+      }
+    }
+  ]
+}

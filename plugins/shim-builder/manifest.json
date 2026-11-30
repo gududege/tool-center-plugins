@@ -1,0 +1,52 @@
+{
+  "schemaVersion": "1.0",
+  "id": "shim-builder",
+  "version": "1.0.0",
+  "artifacts": [
+    {
+      "platforms": [
+        "windows/amd64"
+      ],
+      "files": {
+        "plugin.json": {
+          "url": "windows-amd64/plugin.json",
+          "sha256": "74654e91e67d26438a605ea048269908076d75f05184e7bf4c49d9517ee68ea4"
+        },
+        "shim-builder.exe": {
+          "url": "windows-amd64/shim-builder.exe",
+          "sha256": "534a999ea07043981883fcc07a6715245dad94594eb21be8004d4be5e1710857"
+        }
+      }
+    },
+    {
+      "platforms": [
+        "linux/amd64"
+      ],
+      "files": {
+        "plugin.json": {
+          "url": "linux-amd64/plugin.json",
+          "sha256": "2d7b3b334fd27bb9a8e02647ebb4ce0b9431e2f54c85b42fe98696bb3cf785cd"
+        },
+        "shim-builder": {
+          "url": "linux-amd64/shim-builder",
+          "sha256": "605f85d7393fe0261f43c2ba6ded1e5a3388bbcce3d0ddbf58e3951b3dcfd950"
+        }
+      }
+    },
+    {
+      "platforms": [
+        "darwin/arm64"
+      ],
+      "files": {
+        "plugin.json": {
+          "url": "darwin-arm64/plugin.json",
+          "sha256": "2d7b3b334fd27bb9a8e02647ebb4ce0b9431e2f54c85b42fe98696bb3cf785cd"
+        },
+        "shim-builder": {
+          "url": "darwin-arm64/shim-builder",
+          "sha256": "6e21c71038e79d6b929f998db91025d97ca3cdf68a675c91c3b520e02f71e4b0"
+        }
+      }
+    }
+  ]
+}

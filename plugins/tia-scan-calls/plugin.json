@@ -1,0 +1,83 @@
+{
+  "schemaVersion": "2.0",
+  "id": "tia-scan-calls",
+  "name": "TIA Portal Scan Calls",
+  "name_cn": "TIA Portal 调用扫描",
+  "description": "Scan TIA Portal exported source files (UDTs, blocks) and generate a JSON call graph showing cross-references between blocks. Typically used after tia-export.",
+  "description_cn": "扫描 TIA Portal 导出的源文件（UDT、块），生成包含块间交叉引用的 JSON 调用关系图。通常在 tia-export 之后使用。",
+  "version": "1.0.0",
+  "navigation": {
+    "group": ["Industrial Automation", "TIA Portal"],
+    "group_cn": ["工业自动化", "TIA Portal"]
+  },
+  "execution": {
+    "target": "tia-scan-calls.ps1",
+    "runner": "powershell",
+    "parameters": [
+      {
+        "field": "outputFile",
+        "kind": "option",
+        "flag": "-OutputFile"
+      },
+      {
+        "field": "scanPaths",
+        "kind": "option-array",
+        "flag": "-ScanPaths",
+        "style": "repeat"
+      }
+    ]
+  },
+  "form": {
+    "schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "outputFile": {
+          "type": "string",
+          "title": "Output File",
+          "title_cn": "输出文件",
+          "description": "Path to the output JSON call graph file",
+          "description_cn": "输出的 JSON 调用关系图文件路径",
+          "default": "block_calls.json"
+        },
+        "scanPaths": {
+          "type": "array",
+          "title": "Scan Directories",
+          "title_cn": "扫描目录",
+          "description": "Directories under the export root to scan for source files",
+          "description_cn": "在导出根目录下扫描源文件的子目录列表",
+          "items": {
+            "type": "string"
+          },
+          "default": ["udts", "blocks"]
+        }
+      }
+    },
+    "uischema": {
+      "type": "VerticalLayout",
+      "elements": [
+        {
+          "type": "Group",
+          "label": "Scan Configuration",
+          "label_cn": "扫描配置",
+          "elements": [
+            {
+              "type": "Control",
+              "scope": "#/properties/outputFile",
+              "options": {
+                "saveFilePicker": true
+              }
+            },
+            {
+              "type": "Control",
+              "scope": "#/properties/scanPaths",
+              "options": {
+                "widget": "select"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,11 @@
+# Runtime files written by tool-center into a plugin directory
+history.json
+
+# Editor / OS noise
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# Local scratch
+tmp/

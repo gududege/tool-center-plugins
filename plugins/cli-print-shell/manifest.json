@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "id": "cli-print-shell",
+  "version": "1.0.0",
+  "artifacts": [
+    {
+      "platforms": [
+        "linux/amd64",
+        "darwin/arm64"
+      ],
+      "files": {
+        "plugin.json": {
+          "url": "plugin.json",
+          "sha256": "f30b31f6d85853a59138055b76ffad6c82eac8c9abab02f67cb1f8f17405fe0b"
+        },
+        "cli-print.sh": {
+          "url": "cli-print.sh",
+          "sha256": "bfec51558b3e9c4dd107002f65d55e069260fe1537603fcf89994b993824252b"
+        }
+      }
+    }
+  ]
+}

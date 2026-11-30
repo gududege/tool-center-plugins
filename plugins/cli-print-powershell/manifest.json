@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "1.0",
+  "id": "cli-print-powershell",
+  "version": "1.0.0",
+  "artifacts": [
+    {
+      "platforms": [
+        "windows/amd64",
+        "linux/amd64",
+        "darwin/arm64"
+      ],
+      "files": {
+        "plugin.json": {
+          "url": "plugin.json",
+          "sha256": "da3e20e7acb53b4bab58b98a97915c2374668e563f03e8f6a185711e9d057a7d"
+        },
+        "cli-print.ps1": {
+          "url": "cli-print.ps1",
+          "sha256": "ac788f74c8a10c09e0ba7ddc9254cf9c15afada96fae98122be544d3dbcb546f"
+        }
+      }
+    }
+  ]
+}

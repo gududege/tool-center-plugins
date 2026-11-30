@@ -1,0 +1,340 @@
+{
+  "schemaVersion": "2.0",
+  "id": "shim-builder",
+  "name": "Shim Builder",
+  "name_cn": "Shim 构建器",
+  "description": "Create, inspect, and extract shim programs. Supports build (external/bundle/hybrid), inspect (view config/manifest/footer), and extract (dump all sections).",
+  "description_cn": "创建、检查和提取 shim 程序。支持 build（external/bundle/hybrid）、inspect（查看配置/清单/尾部）和 extract（导出所有部分）。",
+  "version": "1.0.0",
+  "navigation": {
+    "group": ["System Utils", "Shim Builder"],
+    "group_cn": ["系统工具", "Shim 构建器"]
+  },
+  "execution": {
+    "target": "shim-builder.exe",
+    "parameters": [
+      { "field": "command",        "kind": "argument" },
+      { "field": "bundlePath",     "kind": "argument" },
+      { "field": "output",         "kind": "option",       "flag": "-o" },
+      { "field": "mode",           "kind": "option",       "flag": "-m" },
+      { "field": "entry",          "kind": "option",       "flag": "-e" },
+      { "field": "runner",         "kind": "option",       "flag": "-r" },
+      { "field": "args",           "kind": "option-array", "flag": "-a",         "style": "repeat" },
+      { "field": "workingDir",     "kind": "option",       "flag": "-w" },
+      { "field": "env",            "kind": "option-array", "flag": "-E",         "style": "repeat" },
+      { "field": "overrideArgs",   "kind": "switch",       "flag": "--override-args" },
+      { "field": "overrideEnv",    "kind": "switch",       "flag": "--override-env" },
+      { "field": "payload",        "kind": "option",       "flag": "-p" },
+      { "field": "extractPolicy",  "kind": "option",       "flag": "--extract-policy" },
+      { "field": "extractPath",    "kind": "option",       "flag": "--extract-path" },
+      { "field": "cleanup",        "kind": "switch",       "flag": "--cleanup" },
+      { "field": "icon",           "kind": "option",       "flag": "--icon" },
+      { "field": "elevate",        "kind": "switch",       "flag": "--elevate" },
+      { "field": "configFile",     "kind": "option",       "flag": "-c" },
+      { "field": "json",           "kind": "switch",       "flag": "-j" },
+      { "field": "config",         "kind": "switch",       "flag": "--config" },
+      { "field": "manifest",       "kind": "switch",       "flag": "--manifest" },
+      { "field": "footer",         "kind": "switch",       "flag": "--footer" },
+      { "field": "outputDir",      "kind": "option",       "flag": "-o" }
+    ]
+  },
+  "form": {
+    "schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "required": ["command"],
+      "properties": {
+        "command": {
+          "type": "string",
+          "title": "Command",
+          "title_cn": "命令",
+          "oneOf": [
+            { "const": "build", "title": "Build", "title_cn": "构建" },
+            { "const": "inspect", "title": "Inspect", "title_cn": "检查" },
+            { "const": "extract", "title": "Extract", "title_cn": "提取" }
+          ],
+          "default": "build"
+        }
+      },
+      "dependencies": {
+        "command": {
+          "oneOf": [
+            {
+              "properties": {
+                "command": { "enum": ["build"] },
+                "output": {
+                  "type": "string",
+                  "title": "Output Path",
+                  "title_cn": "输出路径",
+                  "description": "Output path for the shim program",
+                  "description_cn": "shim 程序的输出路径"
+                },
+                "mode": {
+                  "type": "string",
+                  "title": "Runtime Mode",
+                  "title_cn": "运行模式",
+                  "description": "Runtime mode: external (stub+config), bundle (single-file), hybrid (embedded config + external target)",
+                  "description_cn": "运行模式：external（桩+配置文件）、bundle（单文件）、hybrid（嵌入配置+外部目标）",
+                  "enum": ["external", "bundle", "hybrid"],
+                  "default": "external"
+                },
+                "entry": {
+                  "type": "string",
+                  "title": "Target Entry",
+                  "title_cn": "目标入口",
+                  "description": "Target executable path (required for all modes)",
+                  "description_cn": "目标可执行文件路径（所有模式都需要）"
+                },
+                "runner": {
+                  "type": "string",
+                  "title": "Entry Runner",
+                  "title_cn": "入口运行器",
+                  "description": "How the target entry is launched",
+                  "description_cn": "目标入口的启动方式",
+                  "enum": ["binary", "cmd", "bat", "powershell", "bash"],
+                  "default": "binary"
+                },
+                "workingDir": {
+                  "type": "string",
+                  "title": "Working Directory",
+                  "title_cn": "工作目录",
+                  "description": "Working directory for the target",
+                  "description_cn": "目标的工作目录"
+                },
+                "args": {
+                  "type": "array",
+                  "title": "Target Arguments",
+                  "title_cn": "目标参数",
+                  "description": "Arguments to pass to the target (repeatable)",
+                  "description_cn": "传递给目标的参数（可重复）",
+                  "items": { "type": "string" }
+                },
+                "overrideArgs": {
+                  "type": "boolean",
+                  "title": "Override Args",
+                  "title_cn": "覆盖参数",
+                  "description": "Only use config arguments; ignore user-supplied arguments at runtime",
+                  "description_cn": "仅使用配置参数，运行时忽略用户输入参数",
+                  "default": false
+                },
+                "env": {
+                  "type": "array",
+                  "title": "Environment Variables",
+                  "title_cn": "环境变量",
+                  "description": "Environment variables in KEY=VALUE format (repeatable)",
+                  "description_cn": "环境变量，KEY=VALUE 格式（可重复）",
+                  "items": { "type": "string" }
+                },
+                "overrideEnv": {
+                  "type": "boolean",
+                  "title": "Override Env",
+                  "title_cn": "覆盖环境变量",
+                  "description": "Only use config environment variables; ignore inherited environment",
+                  "description_cn": "仅使用配置环境变量，忽略继承的环境",
+                  "default": false
+                },
+                "payload": {
+                  "type": "string",
+                  "title": "Payload Directory",
+                  "title_cn": "负载目录",
+                  "description": "Payload directory to embed (bundle mode only); auto-archived as zip/tar.gz",
+                  "description_cn": "要嵌入的负载目录（仅 bundle 模式）；自动打包为 zip/tar.gz"
+                },
+                "extractPolicy": {
+                  "type": "string",
+                  "title": "Extraction Policy",
+                  "title_cn": "提取策略",
+                  "description": "Where to extract bundled payload at runtime",
+                  "description_cn": "运行时提取捆绑负载的位置",
+                  "enum": ["self", "temp", "custom"],
+                  "default": "self"
+                },
+                "extractPath": {
+                  "type": "string",
+                  "title": "Custom Extract Path",
+                  "title_cn": "自定义提取路径",
+                  "description": "Custom extraction path (only used when extract-policy is 'custom')",
+                  "description_cn": "自定义提取路径（仅 extract-policy 为 'custom' 时使用）"
+                },
+                "cleanup": {
+                  "type": "boolean",
+                  "title": "Cleanup on Exit",
+                  "title_cn": "退出时清理",
+                  "description": "Clean up extracted files on exit",
+                  "description_cn": "退出时清理提取的文件",
+                  "default": false
+                },
+                "icon": {
+                  "type": "string",
+                  "title": "Icon File (.ico)",
+                  "title_cn": "图标文件 (.ico)",
+                  "description": "Path to .ico file (Windows only)",
+                  "description_cn": ".ico 图标文件路径（仅 Windows）"
+                },
+                "elevate": {
+                  "type": "boolean",
+                  "title": "UAC Elevation",
+                  "title_cn": "UAC 提权",
+                  "description": "Request administrator privileges (Windows only)",
+                  "description_cn": "请求管理员权限（仅 Windows）",
+                  "default": false
+                },
+                "configFile": {
+                  "type": "string",
+                  "title": "Config File",
+                  "title_cn": "配置文件",
+                  "description": "Load base config from JSON file (CLI options override)",
+                  "description_cn": "从 JSON 文件加载基础配置（CLI 选项会覆盖）"
+                }
+              },
+              "required": ["output", "entry"]
+            },
+            {
+              "properties": {
+                "command": { "enum": ["inspect"] },
+                "bundlePath": {
+                  "type": "string",
+                  "title": "Bundle Path",
+                  "title_cn": "捆绑包路径",
+                  "description": "Path to the shim program to inspect",
+                  "description_cn": "要检查的 shim 程序路径"
+                },
+                "json": {
+                  "type": "boolean",
+                  "title": "JSON Output",
+                  "title_cn": "JSON 输出",
+                  "description": "Output as machine-readable JSON",
+                  "description_cn": "以机器可读的 JSON 格式输出",
+                  "default": false
+                },
+                "config": {
+                  "type": "boolean",
+                  "title": "Show Config",
+                  "title_cn": "显示配置",
+                  "description": "Show only the config section",
+                  "description_cn": "仅显示配置部分",
+                  "default": false
+                },
+                "manifest": {
+                  "type": "boolean",
+                  "title": "Show Manifest",
+                  "title_cn": "显示清单",
+                  "description": "Show only the manifest section",
+                  "description_cn": "仅显示清单部分",
+                  "default": false
+                },
+                "footer": {
+                  "type": "boolean",
+                  "title": "Show Footer",
+                  "title_cn": "显示尾部",
+                  "description": "Show only the footer section",
+                  "description_cn": "仅显示尾部部分",
+                  "default": false
+                }
+              },
+              "required": ["bundlePath"]
+            },
+            {
+              "properties": {
+                "command": { "enum": ["extract"] },
+                "bundlePath": {
+                  "type": "string",
+                  "title": "Bundle Path",
+                  "title_cn": "捆绑包路径",
+                  "description": "Path to the shim program to extract",
+                  "description_cn": "要提取的 shim 程序路径"
+                },
+                "outputDir": {
+                  "type": "string",
+                  "title": "Output Directory",
+                  "title_cn": "输出目录",
+                  "description": "Output directory for extracted files (default: <bundle-name>-extracted/)",
+                  "description_cn": "提取文件的输出目录（默认：<bundle-name>-extracted/）"
+                }
+              },
+              "required": ["bundlePath"]
+            }
+          ]
+        }
+      }
+    },
+    "uischema": {
+      "type": "VerticalLayout",
+      "elements": [
+        {
+          "type": "Group",
+          "label": "Command",
+          "label_cn": "命令",
+          "elements": [
+            { "type": "Control", "scope": "#/properties/command" }
+          ]
+        },
+        {
+          "type": "Group",
+          "label": "Target Configuration",
+          "label_cn": "目标配置",
+          "elements": [
+            { "type": "Control", "scope": "#/properties/output", "options": { "saveFilePicker": true } },
+            { "type": "Control", "scope": "#/properties/mode" },
+            { "type": "Control", "scope": "#/properties/entry", "options": { "filePicker": true } },
+            { "type": "Control", "scope": "#/properties/runner" },
+            { "type": "Control", "scope": "#/properties/workingDir", "options": { "folderPicker": true } },
+            { "type": "Control", "scope": "#/properties/args" },
+            { "type": "Control", "scope": "#/properties/overrideArgs" },
+            { "type": "Control", "scope": "#/properties/env" },
+            { "type": "Control", "scope": "#/properties/overrideEnv" }
+          ]
+        },
+        {
+          "type": "Group",
+          "label": "Payload (Bundle Mode)",
+          "label_cn": "负载（Bundle 模式）",
+          "elements": [
+            { "type": "Control", "scope": "#/properties/payload", "options": { "folderPicker": true } },
+            { "type": "Control", "scope": "#/properties/extractPolicy" },
+            { "type": "Control", "scope": "#/properties/extractPath" },
+            { "type": "Control", "scope": "#/properties/cleanup" }
+          ]
+        },
+        {
+          "type": "Group",
+          "label": "Metadata",
+          "label_cn": "元数据",
+          "elements": [
+            { "type": "Control", "scope": "#/properties/icon", "options": { "filePicker": true } },
+            { "type": "Control", "scope": "#/properties/elevate" }
+          ]
+        },
+        {
+          "type": "Group",
+          "label": "Config File",
+          "label_cn": "配置文件",
+          "elements": [
+            { "type": "Control", "scope": "#/properties/configFile", "options": { "filePicker": true } }
+          ]
+        },
+        {
+          "type": "Group",
+          "label": "Inspect Options",
+          "label_cn": "检查选项",
+          "elements": [
+            { "type": "Control", "scope": "#/properties/bundlePath", "options": { "filePicker": true } },
+            { "type": "Control", "scope": "#/properties/json" },
+            { "type": "Control", "scope": "#/properties/config" },
+            { "type": "Control", "scope": "#/properties/manifest" },
+            { "type": "Control", "scope": "#/properties/footer" }
+          ]
+        },
+        {
+          "type": "Group",
+          "label": "Extract Options",
+          "label_cn": "提取选项",
+          "elements": [
+            { "type": "Control", "scope": "#/properties/bundlePath", "options": { "filePicker": true } },
+            { "type": "Control", "scope": "#/properties/outputDir", "options": { "folderPicker": true } }
+          ]
+        }
+      ]
+    }
+  }
+}
